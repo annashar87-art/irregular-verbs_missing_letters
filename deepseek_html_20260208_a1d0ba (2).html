@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irregular Verbs Missing Letters Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --success: #4cc9f0;
+            --warning: #ff9e00;
+            --dark: #212529;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--success);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            color: var(--accent);
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .verb-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .verb-number {
+            background-color: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        input[type="text"] {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: scale(1.05);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #2aa8d0;
+            transform: scale(1.05);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e68a00;
+            transform: scale(1.05);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #d9146c;
+            transform: scale(1.05);
+        }
+        
+        .exercise-container {
+            margin-top: 20px;
+        }
+        
+        .verb-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .verb-form {
+            flex: 1;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .verb-form.missing {
+            color: var(--accent);
+            font-family: 'Courier New', monospace;
+            background-color: #fff5f9;
+            padding: 8px;
+            border-radius: 6px;
+            border: 2px dashed #f8b5d0;
+        }
+        
+        .verb-form.complete {
+            color: var(--secondary);
+        }
+        
+        .exercise-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+        
+        .instructions {
+            background-color: #e7f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--success);
+        }
+        
+        .instructions h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .verb-form-input {
+            width: 100%;
+            padding: 8px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .verb-form-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .answer-key {
+            background-color: #fff9e6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .answer-key h3 {
+            color: var(--warning);
+            margin-bottom: 15px;
+        }
+        
+        .answer-verb-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .answer-verb-form {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 16px;
+            background-color: #e9ecef;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .difficulty-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e7f9ff;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .score-display.show {
+            display: block;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .exercise-container {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-language"></i> Irregular Verbs Missing Letters</h1>
+            <p>Create interactive "complete the missing letters" exercises for irregular verbs. Generate online activities and downloadable PDF worksheets for your ESL students.</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2><i class="fas fa-edit"></i> Teacher's Input</h2>
+                <p>Enter 10 irregular verbs with their three forms (Base Form, Past Simple, Past Participle).</p>
+                
+                <div class="input-section" id="verbInputs">
+                    <!-- Verb inputs will be generated here -->
+                </div>
+                
+                <div class="actions">
+                    <button class="btn-primary" id="generateExercise">
+                        <i class="fas fa-play-circle"></i> Generate Exercise
+                    </button>
+                    <button class="btn-warning" id="resetVerbs">
+                        <i class="fas fa-redo"></i> Reset Verbs
+                    </button>
+                    <button class="btn-success" id="exampleVerbs">
+                        <i class="fas fa-lightbulb"></i> Load Example
+                    </button>
+                </div>
+                
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> Instructions for Teachers</h3>
+                    <ul>
+                        <li>Enter the three forms of each irregular verb (e.g., go - went - gone)</li>
+                        <li>Click "Generate Exercise" to create the missing letters activity</li>
+                        <li>Select difficulty level: Easy (30% missing), Medium (50% missing), Hard (70% missing)</li>
+                        <li>Use "Check Answers" to validate student responses</li>
+                        <li>Download PDF for printable worksheets</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-tasks"></i> Interactive Exercise</h2>
+                
+                <div class="exercise-header">
+                    <div>
+                        <h3>Complete the Missing Letters</h3>
+                        <p>Fill in the blanks with the correct letters to complete each verb form</p>
+                    </div>
+                    
+                    <div class="difficulty-selector">
+                        <span>Difficulty:</span>
+                        <div class="difficulty-btn active" data-level="easy">Easy</div>
+                        <div class="difficulty-btn" data-level="medium">Medium</div>
+                        <div class="difficulty-btn" data-level="hard">Hard</div>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <p><strong>Student Instructions:</strong> Each line shows three forms of an irregular verb. Some letters are missing. Fill in the blanks to complete the words.</p>
+                </div>
+                
+                <div id="exerciseOutput">
+                    <p class="exercise-placeholder">Your generated exercise will appear here. Enter 10 irregular verbs and click "Generate Exercise".</p>
+                </div>
+                
+                <div class="score-display" id="scoreDisplay">
+                    <span id="scoreText">Your score: 0/10</span>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn-success" id="checkAnswers">
+                        <i class="fas fa-check-circle"></i> Check Answers
+                    </button>
+                    <button class="btn-accent" id="showAnswerKey">
+                        <i class="fas fa-key"></i> Show Answer Key
+                    </button>
+                    <button class="btn-primary" id="downloadPDF">
+                        <i class="fas fa-file-pdf"></i> Download PDF
+                    </button>
+                </div>
+                
+                <div class="answer-key" id="answerKey">
+                    <h3><i class="fas fa-key"></i> Answer Key</h3>
+                    <div id="answerKeyContent"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>ESL Irregular Verbs Exercise Generator | Designed for English Language Teachers</p>
+            <p>© 2023 ESL Teaching Tools | Perfect for classroom and online teaching</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample irregular verbs for example
+        const exampleVerbs = [
+            ["go", "went", "gone"],
+            ["eat", "ate", "eaten"],
+            ["see", "saw", "seen"],
+            ["take", "took", "taken"],
+            ["write", "wrote", "written"],
+            ["break", "broke", "broken"],
+            ["sing", "sang", "sung"],
+            ["swim", "swam", "swum"],
+            ["drive", "drove", "driven"],
+            ["begin", "began", "begun"]
+        ];
+        
+        // Current verbs array
+        let currentVerbs = [...exampleVerbs];
+        
+        // DOM elements
+        const verbInputsContainer = document.getElementById('verbInputs');
+        const generateExerciseBtn = document.getElementById('generateExercise');
+        const resetVerbsBtn = document.getElementById('resetVerbs');
+        const exampleVerbsBtn = document.getElementById('exampleVerbs');
+        const exerciseOutput = document.getElementById('exerciseOutput');
+        const checkAnswersBtn = document.getElementById('checkAnswers');
+        const showAnswerKeyBtn = document.getElementById('showAnswerKey');
+        const downloadPDFBtn = document.getElementById('downloadPDF');
+        const answerKey = document.getElementById('answerKey');
+        const answerKeyContent = document.getElementById('answerKeyContent');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        
+        // Current difficulty level
+        let difficulty = 'easy';
+        
+        // Initialize the input fields
+        function initializeInputs() {
+            verbInputsContainer.innerHTML = '';
+            
+            for (let i = 0; i < 10; i++) {
+                const verbGroup = document.createElement('div');
+                verbGroup.className = 'verb-input-group';
+                
+                verbGroup.innerHTML = `
+                    <div class="verb-number">${i+1}</div>
+                    <input type="text" id="verb${i}-1" placeholder="Base form" value="${currentVerbs[i] ? currentVerbs[i][0] : ''}">
+                    <input type="text" id="verb${i}-2" placeholder="Past simple" value="${currentVerbs[i] ? currentVerbs[i][1] : ''}">
+                    <input type="text" id="verb${i}-3" placeholder="Past participle" value="${currentVerbs[i] ? currentVerbs[i][2] : ''}">
+                `;
+                
+                verbInputsContainer.appendChild(verbGroup);
+            }
+        }
+        
+        // Get verbs from input fields
+        function getVerbsFromInputs() {
+            const verbs = [];
+            
+            for (let i = 0; i < 10; i++) {
+                const baseForm = document.getElementById(`verb${i}-1`).value.trim();
+                const pastSimple = document.getElementById(`verb${i}-2`).value.trim();
+                const pastParticiple = document.getElementById(`verb${i}-3`).value.trim();
+                
+                if (baseForm && pastSimple && pastParticiple) {
+                    verbs.push([baseForm, pastSimple, pastParticiple]);
+                } else {
+                    // If any field is empty, push empty array to keep indices aligned
+                    verbs.push(["", "", ""]);
+                }
+            }
+            
+            return verbs;
+        }
+        
+        // Generate missing letters based on difficulty
+        function generateMissingLetters(word, difficulty, isFirstVerb = false) {
+            if (!word) return "";
+            
+            let missingPercentage;
+            switch(difficulty) {
+                case 'easy': missingPercentage = 0.3; break;
+                case 'medium': missingPercentage = 0.5; break;
+                case 'hard': missingPercentage = 0.7; break;
+                default: missingPercentage = 0.3;
+            }
+            
+            // Convert word to array of characters
+            const chars = word.split('');
+            const totalChars = chars.length;
+            let charsToHide = Math.floor(totalChars * missingPercentage);
+            
+            // Create array of indices and shuffle them
+            const indices = Array.from({length: totalChars}, (_, i) => i);
+            shuffleArray(indices);
+            
+            // If this is the first verb, remove index 0 (the first character) from possible hidden indices
+            let hiddenIndices;
+            if (isFirstVerb && indices.includes(0)) {
+                // Remove the first character index from consideration
+                const filteredIndices = indices.filter(index => index !== 0);
+                // We might need to hide one fewer character if we removed index 0
+                charsToHide = Math.min(charsToHide, filteredIndices.length);
+                hiddenIndices = filteredIndices.slice(0, charsToHide);
+            } else {
+                hiddenIndices = indices.slice(0, charsToHide);
+            }
+            
+            // Create the masked word
+            const maskedWord = chars.map((char, index) => {
+                if (hiddenIndices.includes(index)) {
+                    return '_';
+                } else {
+                    return char;
+                }
+            }).join('');
+            
+            return maskedWord;
+        }
+        
+        // Helper function to shuffle array (Fisher-Yates algorithm)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Generate the exercise
+        function generateExercise() {
+            const verbs = getVerbsFromInputs();
+            let validVerbsCount = 0;
+            
+            // Count valid verbs (all three forms filled)
+            for (const verb of verbs) {
+                if (verb[0] && verb[1] && verb[2]) {
+                    validVerbsCount++;
+                }
+            }
+            
+            if (validVerbsCount === 0) {
+                exerciseOutput.innerHTML = `<p style="color: var(--accent); text-align: center; padding: 20px;">Please enter at least one verb with all three forms to generate an exercise.</p>`;
+                return;
+            }
+            
+            if (validVerbsCount < 10) {
+                exerciseOutput.innerHTML = `<p style="color: var(--warning); text-align: center; padding: 10px;">Note: Only ${validVerbsCount} verbs are complete. Exercise will be generated with available verbs.</p>`;
+            }
+            
+            // Generate exercise HTML
+            let exerciseHTML = `
+                <div class="exercise-title">Complete the Missing Letters - Irregular Verbs</div>
+                <div class="exercise-container" id="interactiveExercise">
+            `;
+            
+            for (let i = 0; i < verbs.length; i++) {
+                const [baseForm, pastSimple, pastParticiple] = verbs[i];
+                
+                // Skip if any form is empty
+                if (!baseForm || !pastSimple || !pastParticiple) continue;
+                
+                // Check if this is the first verb (index 0)
+                const isFirstVerb = (i === 0);
+                
+                // Generate masked versions based on difficulty
+                const maskedBase = generateMissingLetters(baseForm, difficulty, isFirstVerb);
+                const maskedPastSimple = generateMissingLetters(pastSimple, difficulty, isFirstVerb);
+                const maskedPastParticiple = generateMissingLetters(pastParticiple, difficulty, isFirstVerb);
+                
+                exerciseHTML += `
+                    <div class="verb-line" data-index="${i}">
+                        <div class="verb-form missing" id="verb${i}-base">${maskedBase}</div>
+                        <div class="verb-form missing" id="verb${i}-past">${maskedPastSimple}</div>
+                        <div class="verb-form missing" id="verb${i}-participle">${maskedPastParticiple}</div>
+                    </div>
+                    
+                    <div class="verb-line">
+                        <input type="text" class="verb-form-input" data-verb="${i}" data-form="base" placeholder="Complete the base form">
+                        <input type="text" class="verb-form-input" data-verb="${i}" data-form="past" placeholder="Complete the past simple">
+                        <input type="text" class="verb-form-input" data-verb="${i}" data-form="participle" placeholder="Complete the past participle">
+                    </div>
+                `;
+            }
+            
+            exerciseHTML += `</div>`;
+            exerciseOutput.innerHTML = exerciseHTML;
+            
+            // Generate answer key
+            generateAnswerKey(verbs);
+            
+            // Hide score display initially
+            scoreDisplay.classList.remove('show');
+        }
+        
+        // Generate answer key
+        function generateAnswerKey(verbs) {
+            answerKeyContent.innerHTML = '';
+            
+            for (let i = 0; i < verbs.length; i++) {
+                const [baseForm, pastSimple, pastParticiple] = verbs[i];
+                
+                // Skip if any form is empty
+                if (!baseForm || !pastSimple || !pastParticiple) continue;
+                
+                const answerLine = document.createElement('div');
+                answerLine.className = 'answer-verb-line';
+                answerLine.innerHTML = `
+                    <div class="answer-verb-form">${baseForm}</div>
+                    <div class="answer-verb-form">${pastSimple}</div>
+                    <div class="answer-verb-form">${pastParticiple}</div>
+                `;
+                
+                answerKeyContent.appendChild(answerLine);
+            }
+        }
+        
+        // Check student answers
+        function checkAnswers() {
+            const verbs = getVerbsFromInputs();
+            let correctCount = 0;
+            let totalQuestions = 0;
+            
+            for (let i = 0; i < verbs.length; i++) {
+                const [baseForm, pastSimple, pastParticiple] = verbs[i];
+                
+                // Skip if any form is empty
+                if (!baseForm || !pastSimple || !pastParticiple) continue;
+                
+                totalQuestions++;
+                
+                // Get student inputs for this verb
+                const studentBase = document.querySelector(`input[data-verb="${i}"][data-form="base"]`)?.value.trim().toLowerCase();
+                const studentPast = document.querySelector(`input[data-verb="${i}"][data-form="past"]`)?.value.trim().toLowerCase();
+                const studentParticiple = document.querySelector(`input[data-verb="${i}"][data-form="participle"]`)?.value.trim().toLowerCase();
+                
+                // Check if answers are correct
+                const baseCorrect = studentBase === baseForm.toLowerCase();
+                const pastCorrect = studentPast === pastSimple.toLowerCase();
+                const participleCorrect = studentParticiple === pastParticiple.toLowerCase();
+                
+                // Update input styles based on correctness
+                const baseInput = document.querySelector(`input[data-verb="${i}"][data-form="base"]`);
+                const pastInput = document.querySelector(`input[data-verb="${i}"][data-form="past"]`);
+                const participleInput = document.querySelector(`input[data-verb="${i}"][data-form="participle"]`);
+                
+                if (baseInput) {
+                    baseInput.style.backgroundColor = baseCorrect ? '#d4edda' : '#f8d7da';
+                    baseInput.style.borderColor = baseCorrect ? '#c3e6cb' : '#f5c6cb';
+                }
+                
+                if (pastInput) {
+                    pastInput.style.backgroundColor = pastCorrect ? '#d4edda' : '#f8d7da';
+                    pastInput.style.borderColor = pastCorrect ? '#c3e6cb' : '#f5c6cb';
+                }
+                
+                if (participleInput) {
+                    participleInput.style.backgroundColor = participleCorrect ? '#d4edda' : '#f8d7da';
+                    participleInput.style.borderColor = participleCorrect ? '#c3e6cb' : '#f5c6cb';
+                }
+                
+                // Count correct answers
+                if (baseCorrect && pastCorrect && participleCorrect) {
+                    correctCount++;
+                }
+            }
+            
+            // Display score
+            const scoreText = document.getElementById('scoreText');
+            scoreText.textContent = `Your score: ${correctCount}/${totalQuestions}`;
+            scoreDisplay.classList.add('show');
+        }
+        
+        // Download PDF
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            
+            // Add title
+            doc.setFontSize(20);
+            doc.setTextColor(67, 97, 238);
+            doc.text("Irregular Verbs - Missing Letters Exercise", 105, 20, { align: 'center' });
+            
+            // Add instructions
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text("Complete the missing letters in each irregular verb form:", 20, 35);
+            doc.text("Base Form - Past Simple - Past Participle", 20, 42);
+            
+            // Get verbs
+            const verbs = getVerbsFromInputs();
+            let yPosition = 60;
+            
+            // Add each verb exercise
+            for (let i = 0; i < verbs.length; i++) {
+                const [baseForm, pastSimple, pastParticiple] = verbs[i];
+                
+                // Skip if any form is empty
+                if (!baseForm || !pastSimple || !pastParticiple) continue;
+                
+                // Check if we need a new page
+                if (yPosition > 250) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                // Check if this is the first verb
+                const isFirstVerb = (i === 0);
+                
+                // Generate masked versions
+                const maskedBase = generateMissingLetters(baseForm, difficulty, isFirstVerb);
+                const maskedPastSimple = generateMissingLetters(pastSimple, difficulty, isFirstVerb);
+                const maskedPastParticiple = generateMissingLetters(pastParticiple, difficulty, isFirstVerb);
+                
+                // Add verb number
+                doc.setFontSize(14);
+                doc.setTextColor(67, 97, 238);
+                doc.text(`${i+1}.`, 20, yPosition);
+                
+                // Add masked words
+                doc.setFontSize(14);
+                doc.setTextColor(247, 37, 133);
+                doc.text(maskedBase, 30, yPosition);
+                doc.text(maskedPastSimple, 80, yPosition);
+                doc.text(maskedPastParticiple, 130, yPosition);
+                
+                // Add blank lines for answers
+                doc.setDrawColor(200, 200, 200);
+                doc.line(30, yPosition + 3, 60, yPosition + 3);
+                doc.line(80, yPosition + 3, 110, yPosition + 3);
+                doc.line(130, yPosition + 3, 160, yPosition + 3);
+                
+                yPosition += 15;
+            }
+            
+            // Add answer key on a new page
+            doc.addPage();
+            doc.setFontSize(18);
+            doc.setTextColor(67, 97, 238);
+            doc.text("Answer Key", 105, 20, { align: 'center' });
+            
+            yPosition = 40;
+            for (let i = 0; i < verbs.length; i++) {
+                const [baseForm, pastSimple, pastParticiple] = verbs[i];
+                
+                // Skip if any form is empty
+                if (!baseForm || !pastSimple || !pastParticiple) continue;
+                
+                // Check if we need a new page
+                if (yPosition > 250) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                // Add verb number
+                doc.setFontSize(14);
+                doc.setTextColor(67, 97, 238);
+                doc.text(`${i+1}.`, 20, yPosition);
+                
+                // Add answers
+                doc.setFontSize(14);
+                doc.setTextColor(0, 0, 0);
+                doc.text(baseForm, 30, yPosition);
+                doc.text(pastSimple, 80, yPosition);
+                doc.text(pastParticiple, 130, yPosition);
+                
+                yPosition += 15;
+            }
+            
+            // Save the PDF
+            doc.save('irregular-verbs-missing-letters.pdf');
+        }
+        
+        // Event Listeners
+        generateExerciseBtn.addEventListener('click', () => {
+            generateExercise();
+            answerKey.style.display = 'none';
+        });
+        
+        resetVerbsBtn.addEventListener('click', () => {
+            currentVerbs = Array(10).fill().map(() => ["", "", ""]);
+            initializeInputs();
+            exerciseOutput.innerHTML = '<p class="exercise-placeholder">Your generated exercise will appear here. Enter 10 irregular verbs and click "Generate Exercise".</p>';
+            answerKey.style.display = 'none';
+            scoreDisplay.classList.remove('show');
+        });
+        
+        exampleVerbsBtn.addEventListener('click', () => {
+            currentVerbs = [...exampleVerbs];
+            initializeInputs();
+        });
+        
+        checkAnswersBtn.addEventListener('click', checkAnswers);
+        
+        showAnswerKeyBtn.addEventListener('click', () => {
+            answerKey.style.display = answerKey.style.display === 'block' ? 'none' : 'block';
+        });
+        
+        downloadPDFBtn.addEventListener('click', downloadPDF);
+        
+        // Difficulty selector
+        difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                difficultyBtns.forEach(b => b.classList.remove('active'));
+                
+                // Add active class to clicked button
+                btn.classList.add('active');
+                
+                // Set difficulty
+                difficulty = btn.getAttribute('data-level');
+                
+                // Regenerate exercise if there is one
+                if (document.querySelector('.verb-form-input')) {
+                    generateExercise();
+                }
+            });
+        });
+        
+        // Initialize the app
+        initializeInputs();
+    </script>
+</body>
+</html>
